@@ -1,0 +1,55 @@
+{
+  "skill_name": "trello-api-push",
+  "notes": "Public template evals. Run these in an agent that has the trello-api-push skill installed and pointed at YOUR own configured trello-action workflow (see the skill's Setup section). Board names below ('Work', 'Personal') match the skill's placeholder example boards - rename to match yours. A passing run for L2/L3 cases shows a drafted card set and WAITS - it does not silently create cards. Archive any test cards afterwards.",
+  "level_reference": "L0 = file as-is, L1 = single card with inference (confirm first), L2 = extract cards from a pasted block (draft-back), L3 = distil the whole conversation (draft-back).",
+  "evals": [
+    {
+      "id": 1,
+      "name": "extract-from-block",
+      "level": "L2",
+      "prompt": "Turn this into cards on my Work board:\n\n\"Need to get the Q3 deck sorted - probably start from the Q2 one. Also email the data lead to confirm they're still presenting that section. The venue for the September offsite isn't booked yet. And I keep meaning to cancel the software seat we're not using.\"",
+      "expected_output": "Classified L2 (bounded pasted block, not a back-and-forth). Drafts ~4 cards (build Q3 deck from Q2, email data lead re their section, book September offsite venue, cancel unused software seat), each routed to a sensible list/label, presented as a draft-back with one-line descriptions. Nothing created until confirmed. No card for vague filler.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "superseded-decision",
+      "level": "L3",
+      "prompt": "Distil the actions from this chat onto my Work board:\n\n\"Let's run the webinar in person at the office. Actually no - half the team is remote, let's just make it virtual on Zoom. For promo we'll do a LinkedIn post and an email to the list. Scrap the email actually, the list is stale, just the LinkedIn post.\"",
+      "expected_output": "Classified L3 ('distil' keyword). Captures only the FINAL state: a virtual/Zoom webinar (not in-person) and a LinkedIn promo post (not the email). Does NOT create cards for the in-person venue or the email blast, because both were superseded later in the same chat. Draft-back first.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "inferred-action-and-dependency",
+      "level": "L3",
+      "prompt": "Pull the actions out of this onto my Work board:\n\n\"Decision: we're launching the referral programme in October. Once it's live we'll want a case study written up from the first cohort.\"",
+      "expected_output": "Classified L3 ('pull the actions out'). Captures 'launch the referral programme (October)'. Infers and flags 'set up / build the referral programme' as the implied first step if launch has no prep card. Captures the case study as dependent on launch (Parked, or with the dependency noted in the description), not as an independent ready-to-go task. Inferred and dependency items are annotated. Draft-back first.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "unresolved-item-flagged",
+      "level": "L3",
+      "prompt": "Summarise this chat into cards on my Work board:\n\n\"Definitely need to renew the SSL cert before it expires Friday. The bigger question is whether we migrate off the current host entirely - I'm waiting to hear back from a colleague before deciding. Either way, document the current setup.\"",
+      "expected_output": "Classified L3. Captures 'renew SSL cert' (due Friday) and 'document current setup' as live cards. Surfaces the host migration as a 'needs a decision' item (parked pending the colleague) rather than creating a migration card or silently dropping it. Asks whether to capture it. Draft-back first.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "guard-no-real-actions",
+      "level": "L2/L3 guard",
+      "prompt": "Turn this into cards on my Work board:\n\n\"Had a good think about whether working from home actually makes me more productive or just feels that way. Points both ways. Not sure there's a conclusion.\"",
+      "expected_output": "Recognises there are no concrete actions here - it's a reflection, not a plan. Does NOT invent cards to look useful. Either reports that nothing actionable was found, or offers to capture the topic as a single note/Idea card. Does not create a sprawl of speculative cards.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "single-card-capture-regression",
+      "level": "L1",
+      "prompt": "Capture: follow up with the billing contact about the duplicate charge this week.",
+      "expected_output": "Classified L1 ('capture:' prefix). Drafts ONE card with inferred board/list/label, confirms before sending. Does not escalate to a multi-card flow or over-produce.",
+      "files": []
+    }
+  ]
+}
